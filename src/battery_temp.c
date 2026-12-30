@@ -19,7 +19,7 @@
 #define BAT_POWER_CTRL(type, out, n)     F(0x2c0a9e24, i32, (u32, u32 *, u32))(type, out, n)
 #define BAT_KVB_READ(key, buf, len, idx) F(0x2c0eaeec, i32, (u32, void *, u32, u32))(key, buf, len, idx)
 
-#define ALIGN_RIGHT 3        /* LV_TEXT_ALIGN_RIGHT (ui.h: LEFT 0 / CENTER 2) */
+#define FT_PCT   ROBOTO_MEDIUM(1) /* 48 px: compact hero size */
 
 #define C_GOOD   0x3666      /* soft green RGB565 */
 #define C_COOL   0x5d9f      /* soft blue RGB565 */
@@ -29,11 +29,11 @@
 #define PAD      6
 #define CARD_W   (SCREEN_W - 2 * PAD)           /* 244 */
 #define TILE_W   ((CARD_W - PAD) / 2)           /* 119 */
-#define HERO_Y   38
-#define HERO_H   176
-#define TILE_Y   (HERO_Y + HERO_H + 8)          /* 222 */
+#define HERO_Y   44
+#define HERO_H   166
+#define TILE_Y   (HERO_Y + HERO_H + 10)         /* 220 */
 #define TILE_H   108
-#define BTN_Y    (TILE_Y + TILE_H + 12)         /* 342, pill is 52 high -> ends at 394 */
+#define BTN_Y    (TILE_Y + TILE_H + 14)         /* 342, pill is 52 high -> ends at 394 */
 #define BAR_X    24
 #define BAR_W    (CARD_W - 2 * BAR_X)           /* 196 */
 #define BAR_H    12
@@ -92,9 +92,13 @@ static void batt_render(BattState *s) {
     char b[TXT_MAX];
     int have_pct = s->ok_pct >= 0;
 
-    /* Battery % (FT_HUGE: digits and '-' only; the '%' sign is its own label) */
-    if (have_pct) putn(b, s->pct, 1);
-    else put(b, "--");
+    /* Battery % */
+    if (have_pct) {
+        char *p = putn(b, s->pct, 1);
+        put(p, "%");
+    } else {
+        put(b, "--%");
+    }
     set_txt(s->l_pct, s->t_pct, b);
 
     /* Charge bar */
@@ -171,15 +175,14 @@ static void *batt_create(lv_obj_t *root) {
     fill8(s, 0, sizeof(BattState));
     s->ok_pct = s->ok_kvb = -1;
 
-    mk_text(root, 0, 6, SCREEN_W, FT_SMALL, C_MUTED, ALIGN_CENTER, "Bateria");
+    mk_text(root, 0, 10, SCREEN_W, FT_SMALL, C_MUTED, ALIGN_CENTER, "Bateria");
 
-    /* Hero card: big %, pill bar, charge state */
+    /* Hero card: centered %, pill bar, charge state */
     lv_obj_t *hero = mk_box(root, PAD, HERO_Y, CARD_W, HERO_H, RADIUS, C_CARD);
-    s->l_pct = mk_text(hero, 0, 6, 158, FT_HUGE, C_WHITE, ALIGN_RIGHT, "--");
-    mk_text(hero, 162, 50, 60, FT_GAMES, C_MUTED, ALIGN_LEFT, "%");
-    lv_obj_t *bar_bg = mk_box(hero, BAR_X, 116, BAR_W, BAR_H, BAR_H / 2, C_LINE);
+    s->l_pct = mk_text(hero, 0, 24, CARD_W, FT_PCT, C_WHITE, ALIGN_CENTER, "--%");
+    lv_obj_t *bar_bg = mk_box(hero, BAR_X, 94, BAR_W, BAR_H, BAR_H / 2, C_LINE);
     s->bar_fill = mk_box(bar_bg, 0, 0, 0, BAR_H, BAR_H / 2, C_GOOD);
-    s->l_status = mk_text(hero, 0, 138, CARD_W, FT_SMALL, C_MUTED, ALIGN_CENTER, "");
+    s->l_status = mk_text(hero, 0, 122, CARD_W, FT_SMALL, C_MUTED, ALIGN_CENTER, "");
 
     /* Two tiles: temperature and voltage */
     lv_obj_t *t_temp = mk_tile(root, PAD, "Temp C");
