@@ -4,6 +4,11 @@ App nativo **`.f3x`** para o **Samsung Galaxy Fit 3 (`SM-R390`)** usando o **[fi
 
 ![Ícone BattTemp](assets/icon.png)
 
+## Prévia do layout
+![Prévia aproximada do BattTemp](assets/preview.png)
+
+<sub>Prévia simulada no PC (256×402) — não é captura direta do relógio.</sub>
+
 ## Funcionalidades
 - **Layout estilo One UI Watch**: cartão principal com a porcentagem em fonte grande, barra em pílula e estado de carga; dois blocos lado a lado (temperatura e voltagem) e botão em pílula.
 - **Porcentagem real da bateria** com barra colorida dinâmica (verde / amarelo / vermelho).
