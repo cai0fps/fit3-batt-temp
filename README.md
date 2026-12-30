@@ -5,10 +5,12 @@ App nativo **`.f3x`** para o **Samsung Galaxy Fit 3 (`SM-R390`)** usando o **[fi
 ![Ícone BattTemp](assets/icon.png)
 
 ## Funcionalidades
+- **Layout estilo One UI Watch**: cartão principal com a porcentagem em fonte grande, barra em pílula e estado de carga; dois blocos lado a lado (temperatura e voltagem) e botão em pílula.
 - **Porcentagem real da bateria** com barra colorida dinâmica (verde / amarelo / vermelho).
 - **Temperatura interna da bateria (°C)** com decodificação IEEE-754 em aritmética inteira pura (sem `libc`/`libgcc`) e cor dinâmica por faixa térmica.
 - **Voltagem da bateria (V)** com 3 casas decimais.
-- **Status do carregador** (`Na bateria` / `Carregando`).
+- **Status do carregador** (`Na bateria` / `Carregando` / `Carregada` / `Bateria fraca` / `Erro de leitura`).
+- **Leituras robustas**: valores inválidos (NaN, infinito, zero ou fora da faixa física) aparecem como `--` em vez de números falsos; falhas temporárias mantêm o último valor válido da porcentagem.
 - **Atualização automática** a cada 2 segundos + botão **`Atualizar`** com feedback tátil.
 
 > **Nota:** o Galaxy Fit 3 não possui sensor de temperatura corporal ou ambiente. A temperatura exibida vem do termistor interno da bateria — no pulso ela sofre influência do calor da pele e, carregando, do circuito de carga.
@@ -42,7 +44,12 @@ python3 -I <fit3-toolkit>/src/f3x/build_f3x.py src/battery_temp.c dist/battery_t
 python3 -I <fit3-toolkit>/src/f3x/build_f3x.py --check dist/battery_temp.f3x
 ```
 
-Para regenerar o ícone `64×64`:
+Testes no PC (decodificação IEEE-754 e formatação):
+```bash
+gcc -Wall -I <fit3-toolkit>/src/watch -I src tests/test_batt_fmt.c -o /tmp/test_batt_fmt && /tmp/test_batt_fmt
+```
+
+Para regenerar o ícone `64×64` (grava em `assets/icon.png`):
 ```bash
 python3 scripts/make_icon.py
 ```
